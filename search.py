@@ -1,4 +1,6 @@
 import os
+import json
+import hashlib
 import numpy as np
 from google import genai
 from google.genai import types
@@ -6,6 +8,7 @@ from chunks import load_chunks
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 MODEL = "gemini-embedding-001"
+CACHE = "embeddings.json"
 
 def embed(texts, task):
     vectors = []
@@ -19,7 +22,20 @@ def embed(texts, task):
     return np.array(vectors)
 
 chunks = load_chunks()
-doc_vectors = embed([c["heading"] + "\n" + c["text"] for c in chunks], "RETRIEVAL_DOCUMENT")
+texts = [c["heading"] + "\n" + c["text"] for c in chunks]
+fingerprint = hashlib.sha256("\n\n".join(texts).encode()).hexdigest()
+
+saved = None
+if os.path.exists(CACHE):
+    with open(CACHE) as f:
+        saved = json.load(f)
+
+if saved and saved["fingerprint"] == fingerprint:
+    doc_vectors = np.array(saved["vectors"])
+else:
+    doc_vectors = embed(texts, "RETRIEVAL_DOCUMENT")
+    with open(CACHE, "w") as f:
+        json.dump({"fingerprint": fingerprint, "vectors": doc_vectors.tolist()}, f)
 
 def search(question, k=3):
     q = embed([question], "RETRIEVAL_QUERY")[0]
