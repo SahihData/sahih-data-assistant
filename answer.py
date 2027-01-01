@@ -2,7 +2,7 @@ import sys
 from search import client, search
 
 def answer(question):
-    hits = search(question)
+    hits = search(question, k=5)
     context = "\n\n".join(
         f"[{c['source']} | {c['heading']}]\n{c['text']}" for _, c in hits
     )
