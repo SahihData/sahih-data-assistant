@@ -8,11 +8,11 @@ df = pd.read_csv("data/budget_panel.csv")
 ITEMS = {"development": "development spending", "current_total": "current spending", "total": "total spending"}
 
 PROMPT = """Read this question about Pakistan's provincial budgets.
-If it asks for one figure, return JSON with these keys:
-"province": one of "Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan" (KP means Khyber Pakhtunkhwa)
+Return JSON with these keys:
+"type": "single" if it asks for one province's figure, "rank" if it compares or ranks the provinces (most, least, highest, lowest, compare, which province), or null for anything else.
+"province": one of "Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan" (KP means Khyber Pakhtunkhwa), or null for "rank".
 "year": the year as a number. "2019", "FY2019" and "2018-19" all mean 2019.
 "item": "development", "current_total" or "total". Use "total" if the question doesn't say.
-If it doesn't ask for one figure, return {{"province": null}}.
 Question: {question}"""
 
 def parse(question):
@@ -48,4 +48,35 @@ def lookup(p):
     ]
     if not pd.isna(r["flags"]):
         lines.append(f"- Notes: {r['flags']}")
+    return "\n".join(lines)
+def actual_used(r):
+    """Province's own actual; Finance Division figure only where that's missing."""
+    if not pd.isna(r.actual_province):
+        return r.actual_province, "province's own accounts"
+    if not pd.isna(r.actual_finance_division):
+        return r.actual_finance_division, "Finance Division (province's own actual missing)"
+    return None, None
+
+def rank(p):
+    if not p.get("year"):
+        return "Which year? The data covers FY2017 to FY2026."
+    item = p.get("item") if p.get("item") in ITEMS else "total"
+    year = int(p["year"])
+    fy = f"FY{year}"
+    rows = df[(df.fiscal_year == fy) & (df.item == item)]
+    found, missing = [], []
+    for _, r in rows.iterrows():
+        value, used = actual_used(r)
+        if value is None:
+            missing.append(r.province)
+        else:
+            found.append((value, r.province, used))
+    if not found:
+        return f"No actual figures for {fy} in the data."
+    found.sort(reverse=True)
+    lines = [f"**Provinces ranked by actual {ITEMS[item]}, {fy} (July {year - 1} to June {year})**"]
+    for i, (value, province, used) in enumerate(found, 1):
+        lines.append(f"{i}. {province}: {money(value)} ({used})")
+    if missing:
+        lines.append(f"No actual figure for: {', '.join(missing)}.")
     return "\n".join(lines)
