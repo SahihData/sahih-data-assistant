@@ -14,8 +14,7 @@ If the sections don't answer it, say you don't know. Don't guess.
 
 Question: {question}"""
     reply = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
-    return reply.text
+    return reply.text, hits
 
-if __name__ == "__main__":
-    question = " ".join(sys.argv[1:]) or "Where does the KP FY2018 figure come from?"
-    print(answer(question))
+    text, hits = answer(question)
+    print(text)
