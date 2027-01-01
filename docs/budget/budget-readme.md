@@ -175,6 +175,17 @@ Sindh's figures, and Khyber Pakhtunkhwa's for FY2017, come from the Finance Divi
 
 Files: `.github/workflows/budget-summary.yml` and `scripts/summarize.py`. The Gemini key and Gmail login are stored as GitHub secrets, never in the code.
 
+## Why are there two actual figures?
+
+Each year has two actual spending figures, from two different sources.
+
+- actual_province comes from the province's own accounts: its later budget documents, white papers or audited financial statements. This is the main actual in the dataset.
+- actual_finance_division comes from the federal Finance Division's Fiscal Operations report (July-June), which puts all four provinces in one national summary. It is provisional, and its total is current plus development spending, with the statistical discrepancy left out.
+
+The two rarely match. They are published at different times, the Finance Division figure is provisional, and the two sources can count spending differently. For example, Sindh's audited statements cover more than its Budget at a Glance. Khyber Pakhtunkhwa's FY2019 development actual is Rs 143.0 billion in its own accounts and Rs 113.8 billion in the Finance Division's report.
+
+Use actual_province as the main figure. Where a province publishes no actual, the Finance Division figure fills the gap and the row is flagged.
+
 
 A machine-readable citation is in `CITATION.cff`. Also from Sahih Data: *Pakistan Fiscal Panel, FY2002-FY2026* (https://github.com/SahihData/pakistan-fiscal-panel).
 
