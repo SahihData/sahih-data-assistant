@@ -12,7 +12,7 @@ Return JSON with these keys:
 "type": "single" if it asks for one province's figure, "rank" if it compares or ranks the provinces (most, least, highest, lowest, compare, which province), or null for anything else.
 "province": one of "Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan" (KP means Khyber Pakhtunkhwa), or null for "rank".
 "year": the year as a number. "2019", "FY2019" and "2018-19" all mean 2019.
-"item": "development", "current_total" or "total". Use "total" if the question doesn't say.
+"item": "development", "current_total" or "total". Use "total" only if the question names no kind of spending. If it names something else, like education or health, write that word as it is.
 Question: {question}"""
 
 def parse(question):
