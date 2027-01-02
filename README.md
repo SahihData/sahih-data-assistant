@@ -41,6 +41,25 @@ The app first asks Gemini what kind of question it is, and sends it down one of 
 
 If you change anything in docs/, the search index rebuilds itself on the next run, because search.py checks a fingerprint of the documents.
 
+## Agent mode (Gemini tool calling)
+
+Number questions in the app are answered by a Gemini agent (`agent.py`). Gemini reads the question, chooses a tool, calls it, and writes the answer only from what the tool returns, keeping every source. Document questions still go to the search over the docs.
+
+**Tools**
+- `lookup_tool(province, year, item)`: one province's budget, revised and actual figures for one fiscal year, with sources.
+- `rank_tool(year, item)`: all four provinces ranked by actual spending for one fiscal year.
+
+Items are `current_total`, `development` or `total`. An item not in the data, such as education, returns "not found" instead of another figure.
+
+**Examples**
+- "How much did Punjab spend on development in 2019?" gives budget Rs 238.0 billion, revised Rs 227.9 billion, actual Rs 212.5 billion (province's own accounts) and Rs 242.5 billion (Finance Division).
+- "Compare Punjab and Sindh development spending in 2019" calls the lookup tool once for each province.
+- "Which province spent the most on development in 2020?" gives Punjab, Rs 233.5 billion (province's own accounts).
+- "How much did Punjab spend on education in 2019?" says the data has no education line.
+
+**Run it from the terminal**
+python -c "from agent import ask; print(ask('Which province spent the most on development in 2020?'))"
+
 ## Limits
 
 - Numbers cover the four provinces, FY2017-FY2026, for development, current and total spending.
