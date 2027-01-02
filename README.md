@@ -43,11 +43,12 @@ If you change anything in docs/, the search index rebuilds itself on the next ru
 
 ## Agent mode (Gemini tool calling)
 
-Number questions in the app are answered by a Gemini agent (`agent.py`). Gemini reads the question, chooses a tool, calls it, and writes the answer only from what the tool returns, keeping every source. Document questions still go to the search over the docs.
+Every question in the app is answered by a Gemini agent (`agent.py`). Gemini reads the question, chooses a tool, calls it, and answers only from what the tool returns, keeping every source. If a figure question gives no year, it asks for one.
 
 **Tools**
 - `lookup_tool(province, year, item)`: one province's budget, revised and actual figures for one fiscal year, with sources.
 - `rank_tool(year, item)`: all four provinces ranked by actual spending for one fiscal year.
+- `search_docs(question)`: searches the documentation for sources, definitions, methods and known gaps. Not used for figures.
 
 Items are `current_total`, `development` or `total`. An item not in the data, such as education, returns "not found" instead of another figure.
 
