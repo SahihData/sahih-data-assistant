@@ -8,6 +8,8 @@ def lookup_tool(province: str, year: int, item: str) -> str:
     p = {"province": province, "year": year, "item": item}
     return str(lookup(p))
 
+from lookup import client
+
 def ask(question: str) -> str:
     reply = client.models.generate_content(
         model="gemini-3.5-flash-lite",
