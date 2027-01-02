@@ -32,7 +32,9 @@ def source(x):
 def lookup(p):
     if not p.get("year"):
         return "Which year? The data covers FY2017 to FY2026."
-    item = p.get("item") if p.get("item") in ITEMS else "total"
+    item = p.get("item") or "total"
+    if item not in ITEMS:
+        return f"I don't have '{item}' in this data. I can give current, development or total spending."
     year = int(p["year"])
     fy = f"FY{year}"
     rows = df[(df.province == p["province"]) & (df.fiscal_year == fy) & (df.item == item)]
